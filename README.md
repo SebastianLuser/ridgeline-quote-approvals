@@ -29,9 +29,9 @@ npm start                          # start the HTTP service on http://127.0.0.1:
 Tests:
 
 ```bash
-npm test                           # 126 unit tests, no Docker needed
+npm test                           # 127 unit tests, no Docker needed
 npm run coverage                   # unit tests with a gate on src/domain (90% lines, 85% branches)
-npm run test:integration           # 23 tests against Postgres, the mock stock API and the HTTP server
+npm run test:integration           # 24 tests against Postgres, the mock stock API and the HTTP server
 npm run check                      # type check + lint + unit tests with coverage
 bash scripts/curl-cases.sh         # 107 curl checks against a running service (see docs/testing)
 ```
@@ -84,7 +84,7 @@ bash scripts/curl-cases.sh         # 107 curl checks against a running service (
 
 ## Reliability
 
-**Stock API down or failing.** Each draft makes one call with a 2 s timeout, up to 4 attempts, exponential backoff starting at 200 ms with jitter, and respects `retry_after_seconds` (capped at 4 s). Network errors, timeouts, `5xx` and malformed bodies are retried; `4xx` are not. When attempts run out, the quote gets the flag `stock unavailable after retries` and is routed normally. It is not blocked, and no stock is guessed. With the mock stopped this takes about 1.5 s per draft.
+**Stock API down or failing.** Each draft makes one call with a 2 s timeout, up to 4 attempts, exponential backoff starting at 200 ms with jitter, and respects `retry_after_seconds` (capped at 4 s). Network errors, timeouts, `5xx`, `408`, `429` and malformed bodies are retried; other `4xx` are not. When attempts run out, the quote gets the flag `stock unavailable after retries` and is routed normally. It is not blocked, and no stock is guessed. With the mock stopped this takes about 1.5 s per draft.
 
 **Stale data.** A stock reading older than 24 h flags that line (DQ-24104 and DQ-24109 use `RL107944` from 10 October). A reporting export older than 36 h flags the whole quote; the sample export is 31.5 h old, so it passes. `GET /health` shows the export age and whether the stock API answers.
 
@@ -94,7 +94,7 @@ bash scripts/curl-cases.sh         # 107 curl checks against a running service (
 
 **Roles.** The specialist step is allowed to the quote's specialist (or their backup when out of office); the approver step to the routed approver (or their backup when out). Everyone else gets `403`, and the attempt is audited. Only specialists can submit drafts. At database level the service role can only read `reporting`, and can only insert into `audit_log` and `approvals`, so a bug cannot rewrite history or the SAP-derived data. Production would use SSO and roles from the identity provider.
 
-**Tests.** 126 unit tests (every tier and its boundaries, the backup approver and backup cycles, duplicates, pricing, flags, stock retries, authorization), 23 integration tests against real Postgres, the mock stock API and HTTP (the 10 samples, concurrency, stock down, stale export, database permissions), and 107 curl checks. Unit coverage on `src/domain`: 99.6% lines, 96.5% branches.
+**Tests.** 127 unit tests (every tier and its boundaries, the backup approver and backup cycles, duplicates, pricing, flags, stock retries, authorization), 24 integration tests against real Postgres, the mock stock API and HTTP (the 10 samples, concurrency, stock down, stale export, database permissions), and 107 curl checks. Unit coverage on `src/domain`: 99.6% lines, 96.5% branches.
 
 ## Production
 

@@ -164,3 +164,8 @@
 - user_prompt: "Sí, commit y merge"
 - assistant_response_summary: "Created branch test/curl-csv-report, committed curl-cases.sh CSV export, test-cases.csv, docs note and log; merged into main with --no-ff. No push."
 - files_affected: "scripts/curl-cases.sh, docs/testing/test-cases.csv, docs/testing/curl-test-cases.md, .chat-history/log.md"
+---
+- timestamp: "2026-12-04T13:00:00-03:00"
+- user_prompt: "Una vez que de ok veamos de armar el ZIP para enviar el desafio / Corregir y luego ZIP"
+- assistant_response_summary: "Reviewed server.ts, review.ts, quote-repo.ts, stock-client.ts, schema.sql, process-draft.ts, draft.ts (no critical/high; npm audit 0 vulns, no secrets). On branch fix/hardening fixed: pool.on('error') in main.ts, retry of 408/429 in stock-client, malformed percent escape now 400 in server.ts handle(). Added unit test for 429/408 retry and integration test for 400. check: 127 unit tests pass, domain coverage 99.61/96.48; integration: 24 pass. README counts updated."
+- files_affected: "src/http/main.ts, src/http/server.ts, src/adapters/stock-client.ts, test/unit/stock-client.test.ts, test/integration/api.test.ts, README.md, .chat-history/log.md"

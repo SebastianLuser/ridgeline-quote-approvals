@@ -205,9 +205,14 @@ export function createServer(deps: ServerDeps): http.Server {
       };
     }
     const match = route.pattern.exec(url.pathname);
-    const params = Object.fromEntries(
-      route.names.map((name, i) => [name, decodeURIComponent(match?.[i + 1] ?? "")]),
-    );
+    let params: Record<string, string>;
+    try {
+      params = Object.fromEntries(
+        route.names.map((name, i) => [name, decodeURIComponent(match?.[i + 1] ?? "")]),
+      );
+    } catch {
+      throw new BadRequestError("the URL contains a malformed percent escape");
+    }
     const userId = req.headers["x-user-id"];
     const headerValue = Array.isArray(userId) ? userId[0] : userId;
     const caller = route.auth ? await authenticate(review, headerValue) : null;

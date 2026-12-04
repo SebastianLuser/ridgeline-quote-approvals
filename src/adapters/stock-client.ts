@@ -18,6 +18,7 @@ type Outcome =
   | { kind: "fatal"; error: string };
 
 const MAX_PARTS_PER_REQUEST = 50;
+const RETRYABLE_CLIENT_STATUSES = new Set([408, 429]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -69,7 +70,7 @@ export function createStockClient(options: StockClientOptions) {
           ? { kind: "ok", ...parsed }
           : { kind: "retry", error: "invalid response body", retryAfterMs: 0 };
       }
-      if (response.status >= 500) {
+      if (response.status >= 500 || RETRYABLE_CLIENT_STATUSES.has(response.status)) {
         const body: unknown = await response.json().catch(() => null);
         const seconds = isRecord(body) ? Number(body.retry_after_seconds) : Number.NaN;
         const retryAfterMs = Number.isFinite(seconds) ? seconds * 1000 : 0;

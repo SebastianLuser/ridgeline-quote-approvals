@@ -77,6 +77,22 @@ test("should report unavailable after four attempts when every call returns 503"
   assert.equal(urls.length, 4);
 });
 
+test("should retry when the API answers 429 or 408 and then succeed", async () => {
+  // Arrange
+  const { client, urls } = harness([
+    json(429, { error: "rate_limited" }),
+    json(408, { error: "timeout" }),
+    json(200, okBody(["A"])),
+  ]);
+
+  // Act
+  const result = await client.getStock(["A"]);
+
+  // Assert
+  assert.equal(result.status, "ok");
+  assert.equal(urls.length, 3);
+});
+
 test("should wait at least the retry-after hint, capped at the maximum delay, when the API asks for it", async () => {
   // Arrange
   const { client, sleeps } = harness([unavailable()]);

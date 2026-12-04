@@ -90,6 +90,17 @@ test("should answer 400 when the body is not valid JSON", async () => {
   assert.equal(response.status, 400);
 });
 
+test("should answer 400 when the URL has a malformed percent escape", async () => {
+  // Arrange
+  const request = { headers: { "X-User-Id": "S01" } };
+
+  // Act
+  const response = await fetch(`${world.baseUrl}/quotes/%E0%A4%A`, request);
+
+  // Assert
+  assert.equal(response.status, 400);
+});
+
 test("should list the quotes waiting on a manager when mine is true", async () => {
   // Arrange and Act
   const reply = await world.call<{ draft_id: string }[]>(
