@@ -307,7 +307,7 @@ Each integration run recreates the `app` schema in `ridgeline_test`, so runs are
 | Script | Runs |
 |---|---|
 | `npm test` | `node --test test/unit` |
-| `npm run test:integration` | `node --test --test-concurrency=1 test/integration` |
+| `npm run test:integration` | `node --test --test-concurrency=1 "test/integration/**/*.test.ts"` |
 | `npm run coverage` | Unit tests with the domain coverage gate |
 | `npm run check` | `tsc --noEmit` + `biome check` + `npm run coverage` |
 
