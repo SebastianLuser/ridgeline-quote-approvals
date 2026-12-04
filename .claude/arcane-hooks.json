@@ -1,0 +1,15 @@
+{
+  "hooks": [
+    "check-update.sh",
+    "detect-gaps.sh",
+    "guard.sh",
+    "post-compact.sh",
+    "pre-compact.sh",
+    "session-start.sh",
+    "session-stop.sh",
+    "session-watch.sh post-tool",
+    "session-watch.sh stop",
+    "validate-commit.sh",
+    "worktree-stop.sh"
+  ]
+}
