@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "approval_tiers": [
+    {
+      "tier": "vp",
+      "approver_role": "vp_sales",
+      "approver_scope": "global",
+      "discount_pct_over": 25,
+      "net_total_usd_at_least": null
+    },
+    {
+      "tier": "regional_manager",
+      "approver_role": "regional_manager",
+      "approver_scope": "customer_region",
+      "discount_pct_over": 15,
+      "net_total_usd_at_least": 25000
+    }
+  ],
+  "specialist_flags": {
+    "min_extraction_confidence": 0.85,
+    "max_stock_age_hours": 24,
+    "max_reporting_export_age_hours": 36
+  },
+  "duplicate_window_hours": 24
+}

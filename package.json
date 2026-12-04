@@ -1,0 +1,27 @@
+{
+  "name": "ridgeline-quote-approvals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "db:setup": "node src/cli/load-reporting.ts",
+    "test": "node --test \"test/unit/**/*.test.ts\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/domain/**\" --test-coverage-lines=90 --test-coverage-branches=85 \"test/unit/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "check": "npm run typecheck && npm run lint && npm run coverage",
+    "test:integration": "node --test --test-concurrency=1 \"test/integration/**/*.test.ts\""
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2"
+  }
+}
