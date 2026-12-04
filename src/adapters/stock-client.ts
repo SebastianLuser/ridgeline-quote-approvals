@@ -116,5 +116,16 @@ export function createStockClient(options: StockClientOptions) {
     return { status: "ok", readings, not_found: notFound };
   }
 
-  return { getStock };
+  async function checkHealth(): Promise<boolean> {
+    try {
+      const response = await fetchImpl(`${options.baseUrl}/v1/health`, {
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  return { getStock, checkHealth };
 }

@@ -1,4 +1,4 @@
-import type { QuoteRepo, ReportingRepo, StockClient } from "../../src/app/ports.ts";
+import type { ApprovalRow, QuoteRepo, ReportingRepo, StockClient } from "../../src/app/ports.ts";
 import type { ProcessDeps } from "../../src/app/process-draft.ts";
 import { parseRules } from "../../src/config.ts";
 import type { AuditEntry, QuoteRecord } from "../../src/domain/quote.ts";
@@ -31,8 +31,8 @@ export function fakeDeps(world: FakeWorld = {}) {
     getApprovers: async () => sampleApprovers(),
   };
 
-  const quotes: QuoteRepo & { races: number } = {
-    races: 0,
+  const approvals: ApprovalRow[] = [];
+  const quotes: QuoteRepo = {
     findByDraftId: async (id) => stored.find((q) => q.draft_id === id) ?? null,
     findDuplicateCandidates: async (rfq, fingerprint) =>
       stored.filter(
@@ -43,6 +43,41 @@ export function fakeDeps(world: FakeWorld = {}) {
       stored.push(record);
       audit.push(...entries);
       return true;
+    },
+    list: async (filter) =>
+      stored.filter(
+        (q) =>
+          (!filter.status || q.status === filter.status) &&
+          (!filter.assignedTo ||
+            (q.status === "pending_specialist" && q.specialist_id === filter.assignedTo) ||
+            (q.status === "pending_approver" && q.approver_id === filter.assignedTo)),
+      ),
+    getApprovals: async (id) => approvals.filter((a) => a.draft_id === id),
+    getAudit: async (id) =>
+      audit.filter((e) => e.draft_id === id).map((e, index) => ({ ...e, id: index + 1 })),
+    appendAudit: async (entry) => {
+      audit.push(entry);
+    },
+    transition: async (input) => {
+      const index = stored.findIndex(
+        (q) => q.draft_id === input.draft_id && q.status === input.expected_status,
+      );
+      const current = stored[index];
+      if (!current) return null;
+      if (input.approval) {
+        const a = input.approval;
+        if (approvals.some((x) => x.draft_id === a.draft_id && x.step === a.step)) return null;
+        approvals.push(a);
+      }
+      const next: QuoteRecord = {
+        ...current,
+        status: input.new_status,
+        version: current.version + 1,
+        approved_snapshot: input.snapshot ?? current.approved_snapshot,
+      };
+      stored[index] = next;
+      audit.push(input.audit);
+      return next;
     },
   };
 
@@ -60,7 +95,7 @@ export function fakeDeps(world: FakeWorld = {}) {
     rules: parseRules(rulesWith()),
     clock: () => NOW,
   };
-  return { deps, stored, audit, stockCalls, quotes };
+  return { deps, stored, audit, approvals, stockCalls, quotes };
 }
 
 export const draftOf = (overrides: Record<string, unknown> = {}) => ({
@@ -80,5 +115,31 @@ export const draftOf = (overrides: Record<string, unknown> = {}) => ({
       extraction_confidence: 0.97,
     },
   ],
+  ...overrides,
+});
+
+export const quoteRecord = (overrides: Partial<QuoteRecord> = {}): QuoteRecord => ({
+  draft_id: "DQ-1",
+  rfq_id: "RFQ-1",
+  customer_id: "C1",
+  prepared_by: "S01",
+  created_at: new Date("2026-10-12T08:00:00-05:00"),
+  proposed_discount_pct: 20,
+  lines_fingerprint: "fp",
+  routing_status: "approver_required",
+  status: "pending_specialist",
+  list_total: 1000,
+  net_total: 800,
+  effective_discount_pct: 20,
+  specialist_id: "S01",
+  approver_id: "U01",
+  original_approver_id: "U01",
+  duplicate_of: null,
+  lines: [],
+  flags: [],
+  approved_snapshot: null,
+  raw_draft: {},
+  version: 1,
+  processed_at: NOW,
   ...overrides,
 });
