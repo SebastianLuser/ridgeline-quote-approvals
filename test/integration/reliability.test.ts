@@ -51,13 +51,13 @@ test("should still route the quote and flag it when the stock API is down", asyn
   ]);
 });
 
-test("should report the stock API as unreachable in health when it is down", async () => {
+test("should report the stock API as unavailable in health when it is down", async () => {
   // Arrange and Act
   const reply = await stockDown.call<{ status: string; stock_api: string }>("/health");
 
   // Assert
   assert.equal(reply.status, 200);
-  assert.equal(reply.body.stock_api, "unreachable");
+  assert.equal(reply.body.stock_api, "unavailable");
 });
 
 test("should flag every quote when the reporting export is a day and a half old", async () => {

@@ -1,0 +1,18 @@
+{
+  "draft_id": "DQ-T03",
+  "rfq_id": "RFQ-T03",
+  "customer_id": "C1002",
+  "created_at": "2026-10-12T09:00:00-05:00",
+  "prepared_by": "S01",
+  "proposed_discount_pct": 25,
+  "lines": [
+    {
+      "line": 1,
+      "part_number": "RL104165",
+      "description": "test line 1",
+      "quantity": 100,
+      "unit": "EA",
+      "extraction_confidence": 0.97
+    }
+  ]
+}

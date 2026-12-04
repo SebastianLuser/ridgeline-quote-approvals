@@ -115,7 +115,7 @@ export function createServer(deps: ServerDeps): http.Server {
         body: {
           status: health.database ? "ok" : "degraded",
           database: health.database ? "ok" : "down",
-          stock_api: health.stock_api ? "ok" : "unreachable",
+          stock_api: health.stock_api ? "ok" : "unavailable",
           reporting_export: exportedAt
             ? {
                 exported_at: exportedAt,
