@@ -3,7 +3,7 @@ import type { ApprovalRules, ApprovalTier, ApproverScope } from "./domain/rules.
 
 export type Env = {
   databaseUrl: string;
-  databaseAdminUrl: string;
+  databaseAdminUrl: string | null;
   stockApiUrl: string;
   rulesPath: string;
   now: Date | null;
@@ -112,7 +112,7 @@ export function loadEnv(env: NodeJS.ProcessEnv = process.env): Env {
   if (!Number.isInteger(port) || port <= 0) fail("PORT must be a positive integer");
   return {
     databaseUrl: required(env, "DATABASE_URL"),
-    databaseAdminUrl: required(env, "DATABASE_ADMIN_URL"),
+    databaseAdminUrl: env.DATABASE_ADMIN_URL ?? null,
     stockApiUrl: required(env, "STOCK_API_URL"),
     rulesPath: env.RULES_PATH ?? "config/approval_rules.json",
     now,
