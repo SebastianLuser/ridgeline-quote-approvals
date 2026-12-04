@@ -9,6 +9,7 @@
   "scripts": {
     "db:setup": "node src/cli/load-reporting.ts",
     "process": "node src/cli/process-samples.ts",
+    "start": "node src/http/main.ts",
     "test": "node --test \"test/unit/**/*.test.ts\"",
     "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/domain/**\" --test-coverage-lines=90 --test-coverage-branches=85 \"test/unit/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",

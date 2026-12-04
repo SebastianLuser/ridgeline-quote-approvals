@@ -1,5 +1,5 @@
 import type pg from "pg";
-import type { QuoteRepo } from "../app/ports.ts";
+import type { ApprovalRow, AuditRecord, QuoteRepo } from "../app/ports.ts";
 import type { DuplicateCandidate } from "../domain/duplicates.ts";
 import type { AuditEntry, QuoteRecord } from "../domain/quote.ts";
 
@@ -12,6 +12,8 @@ type QuoteRow = Omit<
   effective_discount_pct: string | null;
   proposed_discount_pct: string;
 };
+
+const UNIQUE_VIOLATION = "23505";
 
 const toNumber = (value: string | null): number | null => (value === null ? null : Number(value));
 
@@ -104,6 +106,81 @@ export function createQuoteRepo(pool: pg.Pool): QuoteRepo {
         return true;
       } catch (error) {
         await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
+
+    async list(filter) {
+      const { rows } = await pool.query<QuoteRow>(
+        `SELECT * FROM app.quotes
+          WHERE ($1::text IS NULL OR status = $1)
+            AND ($2::text IS NULL
+                 OR (status = 'pending_specialist' AND specialist_id = $2)
+                 OR (status = 'pending_approver' AND approver_id = $2))
+          ORDER BY created_at, draft_id`,
+        [filter.status ?? null, filter.assignedTo ?? null],
+      );
+      return rows.map(rowToRecord);
+    },
+
+    async getApprovals(draftId) {
+      const { rows } = await pool.query<ApprovalRow>(
+        "SELECT * FROM app.approvals WHERE draft_id = $1 ORDER BY decided_at, step DESC",
+        [draftId],
+      );
+      return rows;
+    },
+
+    async getAudit(draftId) {
+      const { rows } = await pool.query<AuditRecord & { id: string }>(
+        "SELECT * FROM app.audit_log WHERE draft_id = $1 ORDER BY id",
+        [draftId],
+      );
+      return rows.map((r) => ({ ...r, id: Number(r.id) }));
+    },
+
+    async appendAudit(entry) {
+      await insertAudit(pool, [entry]);
+    },
+
+    async transition(input) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const updated = await client.query<QuoteRow>(
+          `UPDATE app.quotes
+              SET status = $3, version = version + 1,
+                  approved_snapshot = COALESCE($4::jsonb, approved_snapshot)
+            WHERE draft_id = $1 AND status = $2
+        RETURNING *`,
+          [
+            input.draft_id,
+            input.expected_status,
+            input.new_status,
+            input.snapshot ? JSON.stringify(input.snapshot) : null,
+          ],
+        );
+        const row = updated.rows[0];
+        if (!row) {
+          await client.query("ROLLBACK");
+          return null;
+        }
+        if (input.approval) {
+          const a = input.approval;
+          await client.query(
+            `INSERT INTO app.approvals (draft_id, step, user_id, on_behalf_of, decision, comment, decided_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [a.draft_id, a.step, a.user_id, a.on_behalf_of, a.decision, a.comment, a.decided_at],
+          );
+        }
+        await insertAudit(client, [input.audit]);
+        await client.query("COMMIT");
+        return rowToRecord(row);
+      } catch (error) {
+        await client.query("ROLLBACK");
+        if ((error as { code?: string }).code === UNIQUE_VIOLATION) return null;
         throw error;
       } finally {
         client.release();
