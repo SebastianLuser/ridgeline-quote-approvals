@@ -119,3 +119,28 @@
 - user_prompt: "una vez finalizado me gustaria probar por consola via curl que las cosas esten funcionando bien. Hagamos test cases de ejemplo"
 - assistant_response_summary: "Continued the delivery plan before the curl cases. Merged feat/approval-routing (routeQuote with ordered tiers, resolveAssignee backup chain with cycle guard, linesFingerprint + findDuplicateOf, rule types moved to domain/rules.ts), feat/process-drafts (parseDraft, processDraft with idempotency, duplicate short-circuit, flags sorted by line, audit entries; Postgres reporting/quote repos; npm run process writes outputs/routing_results.json; results match the brief's edge-case table: DQ-24102 U01, DQ-24103 VP U05 because effective discount 26.22%, DQ-24104 U05, DQ-24106 U04 (U02 out), DQ-24107 U01 + expired contract flag, DQ-24109 U04 + 2 flags, DQ-24110 duplicate_of DQ-24102). Built feat/review-api: app/review.ts (authenticate, decide, markSent, listQuotes, getQuote, getAudit; canActFor with backup when assigned is out; access_denied audited), repo transition() with conditional UPDATE + unique approvals, node:http server with routes /health, POST /drafts, GET /quotes, GET /quotes/:id, GET /quotes/:id/audit, POST approve|reject|mark-sent, PATCH 501, error mapping 400/401/403/404/409/413/422/501, npm start. Verified with curl against Postgres: 403 out-of-order approval, two-step approval, 409 on repeat, concurrent double approval -> 200 and 409 with one approvals row, audit trail, 501 edit stub. 126 unit tests."
 - files_affected: "src/domain/{rules,approvers,routing,duplicates,quote,draft}.ts, src/app/{errors,ports,process-draft,review}.ts, src/adapters/{reporting-repo,quote-repo,stock-client}.ts, src/http/{server,main}.ts, src/cli/process-samples.ts, src/config.ts, outputs/routing_results.json, package.json, test/**, .chat-history/log.md"
+---
+- timestamp: "2026-12-04T10:00:00-03:00"
+- user_prompt: "Sí, arrancar (plan de ramas: test/integration)"
+- assistant_response_summary: "Built the integration suite (23 tests) against Postgres ridgeline_test, the mock stock API spawned on a free port and the HTTP server: sample run, API roles, concurrency (200+409), stock down, stale export, rules file. Fixed lazy-promise rejections, /health value renamed to 'unavailable'. Merged test/integration into main."
+- files_affected: "test/integration/helpers.ts, test/integration/sample-run.test.ts, test/integration/api.test.ts, test/integration/reliability.test.ts, test/integration/rules-file.test.ts, package.json, src/http/server.ts"
+---
+- timestamp: "2026-12-04T10:30:00-03:00"
+- user_prompt: "una vez finalizado me gustaria probar por consola via curl que las cosas esten funcionando bien. Hagamos test cases de ejemplo"
+- assistant_response_summary: "Wrote docs/testing/curl-test-cases.md, payloads t01..t09, f01, f02 and scripts/curl-cases.sh (107 checks, all pass against real Postgres + mock). Added scripts/dev-env.sh and dev-env.ps1. Corrected stock-down timing in docs (~1.5 s refused, ~7 s with 503 retry_after). Merged docs/curl-test-cases into main."
+- files_affected: "docs/testing/curl-test-cases.md, docs/testing/payloads/*.json, scripts/curl-cases.sh, scripts/dev-env.sh, scripts/dev-env.ps1"
+---
+- timestamp: "2026-12-04T11:00:00-03:00"
+- user_prompt: "(continuation) README step: write README.md with the six required headings"
+- assistant_response_summary: "Created branch docs/readme and wrote README.md with headings Ridgeline Quote Approvals, Repository, How to Run, Approach, Reliability, Production (Mermaid diagram, stubs table, judgment calls, the one decision that matters most)."
+- files_affected: "README.md"
+---
+- timestamp: "2026-12-04T11:10:00-03:00"
+- user_prompt: "Abrime el mod de los agentes para ver en que estan trabajando y cuanto tiempo llevan"
+- assistant_response_summary: "Opened the tasks pane with show_pane; the plugin pane was already open and cannot be fronted by tool. Listed agents with ListAgents: this session active, two idle peer sessions started 1 d ago; no subagents running."
+- files_affected: "none"
+---
+- timestamp: "2026-12-04T11:20:00-03:00"
+- user_prompt: "genial ejecutemos eso vayamos al siguiente paso"
+- assistant_response_summary: "Ran npm run check (typecheck + lint + 126 unit tests, domain coverage 99.61% lines / 96.48% branches, exit 0). Committed README.md (docs: add README...) on docs/readme and merged with --no-ff into main (4354415)."
+- files_affected: "README.md, .chat-history/log.md"
