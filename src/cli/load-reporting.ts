@@ -48,6 +48,7 @@ async function insertRows(
 
 async function main(): Promise<void> {
   const env = loadEnv();
+  if (!env.databaseAdminUrl) throw new Error("environment variable DATABASE_ADMIN_URL is required");
   const pool = new pg.Pool({ connectionString: env.databaseAdminUrl });
   const client = await pool.connect();
   try {
