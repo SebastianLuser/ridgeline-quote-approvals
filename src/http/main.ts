@@ -7,6 +7,11 @@ import { createServer } from "./server.ts";
 
 const env = loadEnv();
 const pool = new pg.Pool({ connectionString: env.databaseUrl });
+pool.on("error", (error) => {
+  console.error(
+    JSON.stringify({ level: "error", message: `idle database client: ${error.message}` }),
+  );
+});
 const reporting = createReportingRepo(pool);
 const stock = createStockClient({ baseUrl: env.stockApiUrl });
 
