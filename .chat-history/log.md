@@ -144,3 +144,23 @@
 - user_prompt: "genial ejecutemos eso vayamos al siguiente paso"
 - assistant_response_summary: "Ran npm run check (typecheck + lint + 126 unit tests, domain coverage 99.61% lines / 96.48% branches, exit 0). Committed README.md (docs: add README...) on docs/readme and merged with --no-ff into main (4354415)."
 - files_affected: "README.md, .chat-history/log.md"
+---
+- timestamp: "2026-12-04T11:30:00-03:00"
+- user_prompt: "Commit del log"
+- assistant_response_summary: "Committed .chat-history/log.md on main as 'docs: update chat history log' (caa12b3). No push."
+- files_affected: ".chat-history/log.md"
+---
+- timestamp: "2026-12-04T12:00:00-03:00"
+- user_prompt: "Genial opdemos ver en un csv todos los test cases, con su path, body, expected result y result?"
+- assistant_response_summary: "Extended scripts/curl-cases.sh so check() also appends a row per check (req() records method, path, user, body file and compacted body; csv_row() escapes quotes); writes docs/testing/test-cases.csv with columns case, method, path, user, body_file, body, expected, actual, result. Ran db:setup + mock + service + script: 107 PASS, 0 FAIL, 107 rows. Documented the CSV in curl-test-cases.md. Stopped the background servers."
+- files_affected: "scripts/curl-cases.sh, docs/testing/test-cases.csv, docs/testing/curl-test-cases.md"
+---
+- timestamp: "2026-12-04T12:10:00-03:00"
+- user_prompt: "Comparemos con la consigna y con el PRD que todo funcione como se debe y de los resultados esperados"
+- assistant_response_summary: "Compared CONSIGNA.md, PRD and data-pack/approval_rules.md against outputs/routing_results.json, the unit tests (tier, boundary, backup U04, duplicate) and the fresh 107/107 curl run. All 9 edge cases match. Open items: .env.example missing (user), no push, zip not built (exclude CONSIGNA.md). Judgment call to state in the demo: DQ-24103 (22% proposed) goes to VP and DQ-24107 (12% proposed) goes to manager because routing uses the effective discount."
+- files_affected: ".chat-history/log.md"
+---
+- timestamp: "2026-12-04T12:20:00-03:00"
+- user_prompt: "Sí, commit y merge"
+- assistant_response_summary: "Created branch test/curl-csv-report, committed curl-cases.sh CSV export, test-cases.csv, docs note and log; merged into main with --no-ff. No push."
+- files_affected: "scripts/curl-cases.sh, docs/testing/test-cases.csv, docs/testing/curl-test-cases.md, .chat-history/log.md"

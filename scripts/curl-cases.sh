@@ -7,17 +7,29 @@ BASE="${BASE:-http://127.0.0.1:3000}"
 PAYLOADS="docs/testing/payloads"
 OUT="$(mktemp)"
 SAMPLES="$(mktemp -d)"
-trap 'rm -rf "$OUT" "$SAMPLES"' EXIT
+ROWS="$(mktemp)"
+CSV="${CSV_OUT:-docs/testing/test-cases.csv}"
+trap 'rm -rf "$OUT" "$SAMPLES" "$ROWS"' EXIT
 
 PASS=0
 FAIL=0
 STATUS=""
+REQ_METHOD=""; REQ_PATH=""; REQ_USER=""; REQ_BODY_FILE=""; REQ_BODY=""
+BODY_LABEL=""
 
 req() { # method path user [payload-file]
   local args=(-s -o "$OUT" -w '%{http_code}' -X "$1" "$BASE$2")
   [ -n "$3" ] && args+=(-H "X-User-Id: $3")
   [ -n "$4" ] && args+=(-H "Content-Type: application/json" --data "@$4")
+  REQ_METHOD="$1"; REQ_PATH="$2"; REQ_USER="$3"; REQ_BODY_FILE="${BODY_LABEL:-$4}"
+  REQ_BODY=""; [ -n "$4" ] && REQ_BODY="$(tr -s ' \n\r\t' ' ' < "$4")"
   STATUS="$(curl "${args[@]}")"
+}
+
+csv_row() { # fields...
+  local out="" f
+  for f in "$@"; do out+="\"${f//\"/\"\"}\","; done
+  echo "${out%,}"
 }
 
 jx() { # javascript expression over the last response body, as j
@@ -27,11 +39,13 @@ console.log(v === undefined || v === null ? "" : typeof v === "object" ? JSON.st
 }
 
 check() { # name expected actual
+  local result=FAIL
   if [ "$2" = "$3" ]; then
-    PASS=$((PASS + 1)); echo "PASS  $1"
+    PASS=$((PASS + 1)); result=PASS; echo "PASS  $1"
   else
     FAIL=$((FAIL + 1)); echo "FAIL  $1  (expected: $2, got: $3)"
   fi
+  csv_row "$1" "$REQ_METHOD" "$REQ_PATH" "$REQ_USER" "$REQ_BODY_FILE" "$REQ_BODY" "$2" "$3" "$result" >> "$ROWS"
 }
 
 section() { echo; echo "== $1"; }
@@ -60,7 +74,7 @@ for (const d of drafts) fs.writeFileSync(`${process.argv[1]}/${d.draft_id}.json`
 ' "$SAMPLES"
 
 sample() { # id routing-status approver flag-count
-  req POST /drafts S01 "$SAMPLES/$1.json"
+  BODY_LABEL="data-pack/draft_quotes.json#$1" req POST /drafts S01 "$SAMPLES/$1.json"
   check "B $1 created (201)" 201 "$STATUS"
   check "B $1 routing status" "$2" "$(jx j.status)"
   check "B $1 approver" "$3" "$(jx j.approver_id)"
@@ -78,7 +92,7 @@ sample DQ-24109 approver_required U04 2
 sample DQ-24110 duplicate "" 0
 check "B DQ-24110 is a duplicate of DQ-24102" DQ-24102 "$(jx j.duplicate_of)"
 
-req POST /drafts S01 "$SAMPLES/DQ-24102.json"
+BODY_LABEL="data-pack/draft_quotes.json#DQ-24102" req POST /drafts S01 "$SAMPLES/DQ-24102.json"
 check "B2 resubmitting a draft is idempotent (200)" 200 "$STATUS"
 
 section "C. Tier boundaries and flags (custom payloads)"
@@ -160,6 +174,7 @@ section "E. Concurrency and audit"
 RACE="$( { curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'X-User-Id: S02' "$BASE/quotes/DQ-24105/approve" &
           curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'X-User-Id: S02' "$BASE/quotes/DQ-24105/approve" &
           wait; } | tr -d '\r' | sort | tr '\n' ' ')"
+REQ_METHOD=POST; REQ_PATH=/quotes/DQ-24105/approve; REQ_USER="S02 (x2 at once)"; REQ_BODY_FILE=""; REQ_BODY=""
 check "E1 two simultaneous approvals give one 200 and one 409" "200 409 " "$RACE"
 req GET /quotes/DQ-24105 S01
 check "E1 only one approval is stored" 1 "$(jx 'j.approvals.length')"
@@ -179,6 +194,8 @@ check "E4 an unknown quote is 404" 404 "$STATUS"
 req GET /nowhere S01
 check "E5 an unknown route is 404" 404 "$STATUS"
 
+{ csv_row case method path user body_file body expected actual result; cat "$ROWS"; } > "$CSV"
 echo
+echo "CSV: $CSV"
 echo "Result: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
