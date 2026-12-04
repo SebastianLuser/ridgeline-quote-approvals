@@ -36,6 +36,8 @@ bash scripts/curl-cases.sh
 
 It prints `PASS` or `FAIL` for each case below and exits with a non-zero code if any fail. Expected: `Result: 107 passed, 0 failed`.
 
+It also writes every check to [`test-cases.csv`](test-cases.csv) (set `CSV_OUT` to change the path) with the columns `case`, `method`, `path`, `user`, `body_file`, `body`, `expected`, `actual` and `result`.
+
 ### Conventions used below
 
 - `X-User-Id` is the identity stub. Specialists: `S01`, `S02`, `S03`. Managers: `U01` West, `U02` Central (out of office 12-16 Oct), `U03` East. `U04` is the director and backup of the managers. `U05` is the VP.
